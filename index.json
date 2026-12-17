@@ -59,6 +59,15 @@
     },
     {
       "description": "Shows which devices people are online from: desktop, mobile, web or console",
+      "version": "1.0.5",
+      "author": "yuax",
+      "name": "platform-indicators",
+      "format": "wasm",
+      "sha256": "4d5e47a4fdabf0326fe51c338ccb20c02881446fb68861fec141315cf3695acf",
+      "crc32": 404553745
+    },
+    {
+      "description": "Shows which devices people are online from: desktop, mobile, web or console",
       "version": "1.0.2",
       "author": "yuax",
       "name": "platform-indicators",
