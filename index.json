@@ -87,6 +87,16 @@
     },
     {
       "description": "Adds a ReviewDB tab to user profiles",
+      "version": "0.3.1",
+      "author": "mantikafasi",
+      "min-sunbird": "2026.12.17.1729",
+      "name": "reviewdb",
+      "format": "wasm",
+      "sha256": "174f997f0e48cdc1ed559fd3ddf2ab25333457a8c890e3f054c1de2a0611062c",
+      "crc32": 1068194433
+    },
+    {
+      "description": "Adds a ReviewDB tab to user profiles",
       "version": "0.2.5",
       "author": "mantikafasi",
       "name": "reviewdb",
