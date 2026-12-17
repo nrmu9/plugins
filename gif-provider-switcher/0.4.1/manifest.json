@@ -1,0 +1,9 @@
+{
+  "description": "Searches GIFs on Tenor, Giphy, or Klipy",
+  "version": "0.4.1",
+  "author": "MLB-11, Lunascape, V",
+  "name": "gif-provider-switcher",
+  "format": "wasm",
+  "sha256": "7c345f82781b79d53ae1625581668eb3e391f9891be3f46fa58aca27e73540f9",
+  "crc32": 3872099655
+}
