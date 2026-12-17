@@ -77,6 +77,19 @@
       "crc32": 828025724
     },
     {
+      "description": "Right-click a server for Server Info, friends, blocked and ignored users. Optionally show details on hover.",
+      "version": "1.0.6",
+      "author": "TheKingOppaiDragon",
+      "platform": [
+        "desktop"
+      ],
+      "min-sunbird": "2026.12.17.1452",
+      "name": "server-details",
+      "format": "wasm",
+      "sha256": "d418ecda1cab62dd41f894c6521e6956cb19da1e9735527f54f96349fff206c9",
+      "crc32": 4232245908
+    },
+    {
       "description": "Draws a theme's @shader background behind Discord's window",
       "version": "0.2.2",
       "author": "acasamit, mantikafasi",
