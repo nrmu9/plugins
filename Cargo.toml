@@ -3,6 +3,7 @@ members  = [
   "fakenitro",
   "gif-provider-switcher",
   "keyword-notify",
+  "mention-avatars",
   "message-logger",
   "permissions-viewer",
   "platform-indicators",
@@ -15,6 +16,7 @@ members  = [
 ]
 # Native libraries for Discord's own process, built for desktop targets on their own.
 exclude  = [
+  "mention-avatars/native",
   "shader-background/native",
   "show-all-message-buttons/native",
 ]
