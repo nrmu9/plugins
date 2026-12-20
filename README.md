@@ -12,7 +12,9 @@ Larger [Sunbird](https://github.com/sunbird-tools/sunbird) plugins, built here a
 | [`platform-indicators`](platform-indicators) | Shows which devices people are online from: desktop, mobile, web or console |
 | [`relationship-notifier`](relationship-notifier) | Notifies you when you lose a friend, a friend request, a server or a group |
 | [`reviewdb`](reviewdb) | Adds a ReviewDB tab to user profiles |
+| [`role-color-everywhere`](role-color-everywhere) | Tints chat text by the author's highest colored role. Desktop mixes with the theme. Phones use a solid color on author and text. |
 | [`server-details`](server-details) | Right-click a server for Server Info, friends, blocked and ignored users. Extra details on hover are optional. |
+| [`show-all-message-buttons`](show-all-message-buttons) | Always shows every message button, as if Shift were held |
 
 ## Building
 
