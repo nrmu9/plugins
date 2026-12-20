@@ -1447,15 +1447,8 @@ impl Page {
    }
 }
 
-/// Who in `guild` holds each of `roles`, for those someone loaded does.
+/// Count cached members of each role, keeping only the first few names.
 async fn role_members(guild: u64, roles: &HashSet<u64>) -> Result<HashMap<u64, Held>, String> {
-   let rows = sql(
-      "SELECT substr(k, 22) AS u, json_extract(CAST(v AS TEXT), '$.roles') AS r, \
-       json_extract(CAST(v AS TEXT), '$.nick') AS n FROM members WHERE k LIKE ? LIMIT 5000"
-         .to_owned(),
-      vec![format!("{}:%", pad(guild))],
-   )
-   .await?;
    let words = |cell: Option<&Cell>| {
       match cell {
          Some(Cell::Text(text)) => text.clone(),
@@ -1463,18 +1456,39 @@ async fn role_members(guild: u64, roles: &HashSet<u64>) -> Result<HashMap<u64, H
       }
    };
    let mut held = HashMap::<u64, Held>::new();
-   for row in &rows.rows {
-      let user = unpad(&words(row.first()));
-      let has = Value::parse(&words(row.get(1)));
-      for role in has.map(|has| has.items()).unwrap_or_default() {
-         let role = big(&role);
-         if roles.contains(&role) {
-            let held = held.entry(role).or_default();
-            held.count += 1;
-            if held.named.len() < NAMED {
-               held.named.push((user, words(row.get(2)), String::new()));
+   let prefix = format!("{}:", pad(guild));
+   // Padded user ids contain only digits, which sort before the colon.
+   let end = format!("{prefix}:");
+   let mut cursor = prefix.clone();
+   loop {
+      let rows = sql(
+         "SELECT k, json_extract(CAST(v AS TEXT), '$.roles') AS r, \
+          json_extract(CAST(v AS TEXT), '$.nick') AS n FROM members \
+          WHERE k > ? AND k < ? ORDER BY k LIMIT 1000"
+            .to_owned(),
+         vec![cursor.clone(), end.clone()],
+      )
+      .await?;
+      for row in &rows.rows {
+         let Some(Cell::Text(key)) = row.first() else {
+            return Err("Invalid cached member key".to_owned());
+         };
+         cursor.clone_from(key);
+         let user = unpad(key.strip_prefix(&prefix).unwrap_or_default());
+         let has = Value::parse(&words(row.get(1)));
+         for role in has.map(|has| has.items()).unwrap_or_default() {
+            let role = big(&role);
+            if roles.contains(&role) {
+               let held = held.entry(role).or_default();
+               held.count += 1;
+               if held.named.len() < NAMED {
+                  held.named.push((user, words(row.get(2)), String::new()));
+               }
             }
          }
+      }
+      if rows.rows.len() < 1000 {
+         break;
       }
    }
    let wanted = held
@@ -1745,6 +1759,7 @@ struct PermissionsViewer;
    grants: [gateway],
    description: "View the permissions a user or channel has, and the roles of a server",
    version: "1.1.0",
+   min_sunbird: "2026.12.20.1653",
    author: "yuax",
 )]
 impl Plugin for PermissionsViewer {
@@ -1774,7 +1789,11 @@ impl Plugin for PermissionsViewer {
          // Drawn under the server's name and in a phone's channel menu, where
          // every row has an icon.
          let icon = (server || phone).then(|| Icon::Mana("Shield".to_owned()));
-         let Ok(menu) = add_menu_action(PAGE_TAG, target, &row(icon, !server)) else {
+         let Ok(menu) = add_menu_action(PAGE_TAG, target, &row(icon, !server))
+            .inspect_err(|err| {
+               write(Level::Warn, &format!("permissions-viewer: {target:?} menu: {err:?}"));
+            })
+         else {
             continue;
          };
          if !phone && let Err(err) = menu.place(MenuSide::With, beside.name()) {

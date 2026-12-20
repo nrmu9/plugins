@@ -938,14 +938,28 @@ struct HistoryDialog {
 /// Opens Vencord's Message Edit History on message `id`: a tab for each
 /// version by when it was sent or edited, the newest picked.
 fn show_history(id: u64) {
-   let Some(entry) = STATE.with_borrow(|state| state.seen.get(&id).cloned()) else {
+   let options = Options::load();
+   if !options.keep_edits {
+      return;
+   }
+   let Some(entry) = STATE.with_borrow(|state| {
+      state
+         .seen
+         .get(&id)
+         .filter(|entry| !excluded_entry(&options, entry, state.account))
+         .cloned()
+   }) else {
       return;
    };
    let mut since = (id >> 22) + DISCORD_EPOCH;
    let mut versions = Vec::new();
-   for change in entry.changes.iter().filter(|change| !change.removed) {
-      versions.push((since, change.text.clone()));
-      since = change.at;
+   for change in &entry.changes {
+      if change.removed {
+         versions.push((change.at, format!("Removed {}", escape(&change.text))));
+      } else {
+         versions.push((since, change.text.clone()));
+         since = change.at;
+      }
    }
    if versions.is_empty() {
       return;
@@ -1152,7 +1166,6 @@ fn mark_deleted(id: u64, channel: Option<u64>, guild: Option<u64>) -> bool {
          }
       });
    }
-   refold();
    if history {
       history_changed(id);
    }
@@ -1592,6 +1605,7 @@ struct MessageLogger;
    grants: [rewrite, discord_write],
    description: "Keeps deleted messages and edit history",
    version: "0.5.0",
+   min_sunbird: "2026.12.20.1653",
    author: "amaanq",
    tags: Hook,
    settings: Options,
@@ -1877,6 +1891,7 @@ impl Plugin for MessageLogger {
                return Verdict::Keep;
             }
             if mark_deleted(id, payload.channel(), payload.guild()) {
+               refold();
                save();
                Verdict::Drop
             } else {
@@ -1907,6 +1922,7 @@ impl Plugin for MessageLogger {
                }
             }
             if marked > 0 {
+               refold();
                save();
             }
             if remaining.is_empty() {
@@ -2050,10 +2066,13 @@ impl Plugin for MessageLogger {
                let pieces = entry
                   .changes
                   .iter()
-                  .filter(|change| !change.removed)
                   .map(|change| {
                      Piece {
-                        text:  markup::plain(&change.text, &names, at),
+                        text:  if change.removed {
+                           format!("Removed {}", change.text)
+                        } else {
+                           markup::plain(&change.text, &names, at)
+                        },
                         color: None,
                         icons: Vec::new(),
                      }
@@ -2204,6 +2223,7 @@ impl Plugin for MessageLogger {
                }
                return None;
             }
+            refold();
             save();
             if kept {
                return None;
